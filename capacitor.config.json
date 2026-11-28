@@ -1,0 +1,6 @@
+{
+  "appId": "com.composerjms.scoretimer",
+  "appName": "Score Timer",
+  "webDir": "www",
+  "android": { "backgroundColor": "#ffffff" }
+}

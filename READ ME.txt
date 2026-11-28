@@ -1,0 +1,26 @@
+SCORE TIMER for Windows
+=======================
+
+RUNNING IT
+- Unzip this folder anywhere (Documents or the Desktop is fine) and run "Score Timer.exe".
+- The first time, Windows may say "Windows protected your PC" because the app isn't signed.
+  Click "More info", then "Run anyway". It only asks once.
+
+YOUR PIECES
+- Everything saves automatically as you type. Ctrl+S saves right away; closing the app
+  saves too.
+- Pieces live in Documents\Score Timer\Pieces, one .json file each. Copy that folder to
+  back them up.
+- "Pieces..." (or Ctrl+O) opens, duplicates and deletes pieces. Deleted pieces move to
+  Pieces\Deleted, so you can get one back by moving its file out again.
+- Export saves a copy anywhere; Import brings a piece in, including ones made on the
+  tablet or in the browser version.
+
+SHORTCUTS
+- Ctrl+Z undo (outside a text box), Ctrl+S save, Ctrl+O pieces
+- Ctrl + / Ctrl - zoom, Ctrl 0 reset zoom, F5 reload
+
+UPDATING
+- Download the newest zip from the Releases page and unzip it over this folder, or
+- replace "Score Timer.html" in this folder with a newer one and restart the app.
+  Your pieces are stored elsewhere and are never touched.

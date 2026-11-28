@@ -1,0 +1,25 @@
+{
+  "name": "score-timer",
+  "productName": "Score Timer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Score Timer: section timings, tempo ramps and rehearsal marks, for Windows (Electron) and Android (Capacitor)",
+  "author": "JMS Composer",
+  "main": "electron/main.js",
+  "scripts": {
+    "start": "electron .",
+    "sync": "cap sync android"
+  },
+  "dependencies": {
+    "@capacitor/android": "6.2.3",
+    "@capacitor/app": "6.0.3",
+    "@capacitor/core": "6.2.3",
+    "@capacitor/filesystem": "6.0.4",
+    "@capacitor/share": "6.0.4"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "6.2.3",
+    "@electron/packager": "18.3.6",
+    "electron": "33.2.1"
+  }
+}

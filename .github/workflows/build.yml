@@ -1,0 +1,81 @@
+name: Build Score Timer
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+      - run: npm ci
+      - name: Package the Windows app
+        shell: bash
+        run: |
+          npx @electron/packager . "Score Timer" --platform=win32 --arch=x64 --out=dist --overwrite --asar \
+            --icon=build/icon.ico --app-version="1.0.${{ github.run_number }}" \
+            --ignore="^/android" --ignore="^/\.github" --ignore="^/dist" --ignore="node_modules/@capacitor" \
+            --win32metadata.CompanyName="JMS Composer" --win32metadata.ProductName="Score Timer" --win32metadata.FileDescription="Score Timer"
+          cp www/index.html "dist/Score Timer-win32-x64/Score Timer.html"
+          cp "READ ME.txt" "dist/Score Timer-win32-x64/READ ME.txt"
+      - name: Zip it
+        shell: pwsh
+        run: Compress-Archive -Path "dist/Score Timer-win32-x64/*" -DestinationPath "Score-Timer-win64-build${{ github.run_number }}.zip"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: windows
+          path: Score-Timer-win64-build${{ github.run_number }}.zip
+
+  android:
+    runs-on: ubuntu-latest
+    env:
+      ELECTRON_SKIP_BINARY_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '20'
+      # GitHub's Ubuntu runners already have the Android SDK (ANDROID_HOME)
+      - name: Install and sync Capacitor
+        run: |
+          npm ci
+          npx cap sync android
+      - name: Build the APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleRelease --no-daemon
+      - run: cp android/app/build/outputs/apk/release/app-release.apk "Score-Timer-build${{ github.run_number }}.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: android
+          path: Score-Timer-build${{ github.run_number }}.apk
+
+  release:
+    needs: [windows, android]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          merge-multiple: true
+      - name: Publish as a release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "build-${{ github.run_number }}" Score-Timer-*.zip Score-Timer-*.apk \
+            --repo "${{ github.repository }}" \
+            --title "Score Timer, build ${{ github.run_number }}" \
+            --notes "Windows: download the .zip, unzip it anywhere and run Score Timer.exe. Android: open this page on the tablet in Chrome, tap the .apk, then Install. Your pieces are kept when you install a newer build." \
+            --latest
